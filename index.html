@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pop-up desk — 三套主题卡片 Demo</title>
+<title>Pop-up desk — 完整 Design 主题片与三套主题 Demo</title>
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <style>
 @font-face { font-family: 'Outfit'; src: url('./node_modules/@fontsource/outfit/files/outfit-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
@@ -85,6 +85,29 @@ h1 em { font-style: italic; color: var(--red); }
 }
 .card h2 { margin: 8px 2px 0; font-size: 21px; letter-spacing: -.01em; }
 .card p { margin: 6px 2px 4px; font-size: 13px; line-height: 1.6; color: var(--muted); }
+.feature {
+  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 34px; align-items: center;
+  margin-top: 52px; padding: 18px; background: var(--paper-2);
+  border: 2px solid var(--ink); border-radius: 8px; box-shadow: 5px 5px 0 rgba(33, 31, 26, .14);
+}
+.feature video {
+  display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover;
+  background: #111; border-radius: 4px; border: 1px solid var(--line);
+}
+.feature .tag {
+  font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--red);
+}
+.feature h2 { margin: 12px 0 0; font-size: clamp(26px, 3.4vw, 38px); line-height: 1.12; letter-spacing: -.015em; }
+.feature p { margin: 14px 0 0; font-size: 15px; line-height: 1.75; color: #4c473c; }
+.feature ol {
+  margin: 18px 0 0; padding: 0; list-style: none;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 14px;
+  font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--muted);
+}
+.feature ol b { color: var(--ink); font-weight: 500; margin-right: 6px; }
+.feature .actions { margin-top: 22px; }
+.sub { margin: 60px 0 0; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; font-family: 'JetBrains Mono', monospace; color: var(--muted); }
 .note {
   margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--line);
   font-size: 13px; line-height: 1.7; color: var(--muted); max-width: 760px;
@@ -97,6 +120,8 @@ footer {
 @media (max-width: 900px) {
   .grid { grid-template-columns: 1fr; }
   .card:nth-child(2) { transform: none; }
+  .feature { grid-template-columns: 1fr; gap: 22px; }
+  .feature ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .wrap { padding-top: 36px; }
   .topline span:last-child { display: none; }
 }
@@ -104,16 +129,36 @@ footer {
 </head>
 <body>
 <div class="wrap">
-  <div class="topline"><span><i class="dot"></i>Pop-up desk / theme studies</span><span>2026 · 五卡比较 demo</span></div>
+  <div class="topline"><span><i class="dot"></i>Pop-up desk / theme studies</span><span>2026 · Design 完整 15 卡 + 五卡比较 demo</span></div>
   <h1>三套主题，<br><em>一张纸桌</em></h1>
-  <p class="lede">同一套粗笔触、蜡笔颗粒、白色裁切纸边和分层弹起结构。每套用<b>五张主题卡片</b>解释一个方向，9 秒一镜到底；互动版仍保留原版 15 卡时间轴。</p>
+  <p class="lede">同一套粗笔触、蜡笔颗粒、白色裁切纸边和分层弹起结构。<b>Design 主题已补齐为 15 张插画卡</b>，35 秒完整成片在下方；UI 与 Motion 仍是五张卡的 9 秒比较 demo，互动版保留 15 卡时间轴。</p>
   <div class="actions">
-    <a class="btn primary" href="./play.html">打开互动版 →</a>
+    <a class="btn primary" href="./play.html?theme=design">打开 Design 互动版 →</a>
+    <a class="btn" href="./play.html">默认互动版</a>
     <a class="btn" href="./play.html?theme=ui">UI 互动</a>
     <a class="btn" href="./play.html?theme=motion">Motion 互动</a>
-    <a class="btn" href="./play.html?theme=design">Design 互动</a>
   </div>
 
+  <section class="feature">
+    <video controls playsinline preload="metadata" poster="./demo/design-15-poster.jpg" src="./demo/design-15.mp4"></video>
+    <div>
+      <div class="tag">完整主题片 · 35 s · 15 / 15 张插画卡</div>
+      <h2>Design &amp; canvas tools：从 Penpot 到 SVGO</h2>
+      <p>15 个位置全部是原创插画卡，没有沿用原版占位。镜头、纸张弹出和 28–29 秒的折叠波浪与原版时间轴一致。</p>
+      <ol>
+        <li><b>01</b>Penpot</li><li><b>02</b>tldraw</li><li><b>03</b>Storybook</li>
+        <li><b>04</b>Rough.js</li><li><b>05</b>p5.js</li><li><b>06</b>D3</li>
+        <li><b>07</b>Paper.js</li><li><b>08</b>Konva</li><li><b>09</b>Fabric.js</li>
+        <li><b>10</b>PixiJS</li><li><b>11</b>Mermaid</li><li><b>12</b>GrapesJS</li>
+        <li><b>13</b>Onlook</li><li><b>14</b>chroma.js</li><li><b>15</b>SVGO</li>
+      </ol>
+      <div class="actions">
+        <a class="btn primary" href="./play.html?theme=design">在互动版里看 →</a>
+      </div>
+    </div>
+  </section>
+
+  <p class="sub">五卡比较 demo · 9 s</p>
   <main class="grid">
     <article class="card">
       <video controls playsinline preload="metadata" poster="./demo/theme-ui-poster.jpg" src="./demo/theme-ui.mp4"></video>
@@ -135,7 +180,7 @@ footer {
     </article>
   </main>
 
-  <p class="note">每段 9.000 秒 · 720 × 900 · 60 fps · H.264 + AAC。三套都是五卡比较 demo，不是完整 15 卡主题片；插画为原创概念示意，不运行第三方软件。尚未进行听音审片。</p>
+  <p class="note">完整 Design 片 35.033 秒 · 2102 帧；五卡比较 demo 每段 9.000 秒。全部为 720 × 900 · 60 fps · H.264 + AAC。UI 与 Motion 仍是五卡比较 demo，不是完整 15 卡主题片；插画为原创概念示意，不运行第三方软件。尚未进行听音审片。</p>
   <footer><span>Built with Three.js + Canvas 2D</span><span>Interactive version runs in the browser</span></footer>
 </div>
 </body>

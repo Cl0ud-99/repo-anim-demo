@@ -1,6 +1,17 @@
 import { INK, rectPts, ellPts, starPts, rotPts, wavePts } from '../g.js';
 import { ease, on, hop, squash, jolt } from '../mo.js';
-import { FILL, face, pointer, typeRuns, quad } from './kit.js';
+import { face, pointer, typeRuns, quad } from './kit.js';
+// slots 6..15: one file per card in design2/
+import { card as d3 } from './design2/d3.js';
+import { card as paperjs } from './design2/paperjs.js';
+import { card as konva } from './design2/konva.js';
+import { card as fabricjs } from './design2/fabricjs.js';
+import { card as pixijs } from './design2/pixijs.js';
+import { card as mermaid } from './design2/mermaid.js';
+import { card as grapesjs } from './design2/grapesjs.js';
+import { card as onlook } from './design2/onlook.js';
+import { card as chromajs } from './design2/chromajs.js';
+import { card as svgo } from './design2/svgo.js';
 
 // Theme "design": open-source design, whiteboard and graphics tools.
 const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
@@ -404,5 +415,5 @@ const PLAN = [
   ['SVGO', 'shrinks SVG files', 'without losing looks', 'svg/svgo'],
 ].map(([title, s1, s2, repo]) => ({ title, sub: [s1, s2], repo }));
 
-export const CARDS_DESIGN = { penpot, tldraw, storybook, roughjs, p5js };
-export const THEME_DESIGN = { label: 'Design & canvas tools', ids: ['penpot', 'tldraw', 'storybook', 'roughjs', 'p5js', ...FILL.slice(2)], plan: PLAN };
+export const CARDS_DESIGN = { penpot, tldraw, storybook, roughjs, p5js, d3, paperjs, konva, fabricjs, pixijs, mermaid, grapesjs, onlook, chromajs, svgo };
+export const THEME_DESIGN = { label: 'Design & canvas tools', ids: Object.keys(CARDS_DESIGN), plan: PLAN };
