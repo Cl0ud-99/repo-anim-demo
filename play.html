@@ -4,11 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>15 repos — pop-up desk</title>
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <style>
   html, body { margin: 0; background: #111; overflow: hidden; }
   canvas { display: block; margin: 0 auto; }
   #ui { position: fixed; left: 8px; bottom: 8px; color: #ddd; font: 12px monospace; }
   #ui input { width: 300px; }
+  #back {
+    position: fixed; left: 10px; top: 10px; z-index: 10;
+    color: #ddd; font: 12px monospace; text-decoration: none;
+    background: rgba(0, 0, 0, .45); padding: 6px 10px; border-radius: 999px;
+  }
+  #back:hover { background: rgba(0, 0, 0, .72); }
 </style>
 <script type="importmap">
 { "imports": {
@@ -18,6 +25,7 @@
 </script>
 </head>
 <body>
+<a id="back" href="./index.html">← 主题页</a>
 <div id="ui"></div>
 <script type="module" src="./src/main.js"></script>
 </body>
