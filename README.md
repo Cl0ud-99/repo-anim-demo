@@ -1,15 +1,14 @@
 # Pop-up desk — theme studies
 
-Interactive Three.js paper pop-up animation, the complete 15-card Design theme film, and two
-9-second, five-card comparison films.
+Three complete 15-card theme films of the Three.js paper pop-up animation, on one page.
 
-- `/` — gallery with the full Design film and the UI / Motion comparison films
-- `/play.html` — interactive animation (`?theme=ui|motion|design`, `?t=seconds`)
-- `/demo/design-15.mp4` — complete Design theme, 15 illustrated cards, 35.033 seconds
-- `/demo/theme-ui.mp4`, `/demo/theme-motion.mp4`, `/demo/theme-design.mp4` — five-card studies
+- `/` — the films, switched in place with the UI / Motion / Design buttons (no page change;
+  `#ui`, `#motion`, `#design` pick one directly). Click a card name to jump to its entrance.
+- `/demo/ui-15.mp4`, `/demo/motion-15.mp4`, `/demo/design-15.mp4` — the three films, 35.033 s each
+- `/play.html` — older interactive build (`?theme=ui|motion|design`, `?t=seconds`), not linked from the page
+- `/demo/theme-*.mp4` — earlier five-card studies, kept for reference, not linked from the page
 
-All films are 720 × 900, 60 fps, H.264 + AAC. The UI and Motion films are five-card comparison
-studies, not complete 15-card theme films. The illustrations are original concept drawings; they do
+The films are 720 × 900, 60 fps, H.264 + AAC (synthesized soundtrack, not yet reviewed by ear). The illustrations are original concept drawings; they do
 not run the named third-party software and do not use its logos.
 
 The soundtrack is synthesized. No listening review has been completed. This repository contains only
