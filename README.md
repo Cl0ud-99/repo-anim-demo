@@ -1,15 +1,17 @@
-# Pop-up desk — theme studies
+# Pop-up desk · 三套主题
 
-Three complete 15-card theme films of the Three.js paper pop-up animation, on one page.
+纸桌弹出动画的三套主题片，每套 15 张原创插画卡，放在同一个页面里看。
 
-- `/` — the films, switched in place with the UI / Motion / Design buttons (no page change;
-  `#ui`, `#motion`, `#design` pick one directly). Click a card name to jump to its entrance.
-- `/demo/ui-15.mp4`, `/demo/motion-15.mp4`, `/demo/design-15.mp4` — the three films, 35.033 s each
-- `/play.html` — older interactive build (`?theme=ui|motion|design`, `?t=seconds`), not linked from the page
-- `/demo/theme-*.mp4` — earlier five-card studies, kept for reference, not linked from the page
+**在线观看：<https://cl0ud-99.github.io/repo-anim-demo/>**
 
-The films are 720 × 900, 60 fps, H.264 + AAC (synthesized soundtrack, not yet reviewed by ear). The illustrations are original concept drawings; they do
-not run the named third-party software and do not use its logos.
+- 顶部三个按钮切换 UI / Motion / Design，视频直接在页面里换，不跳转
+- 点右侧的卡片名，跳到那张卡出场的位置
+- 直接打开某一套：[#ui](https://cl0ud-99.github.io/repo-anim-demo/#ui) · [#motion](https://cl0ud-99.github.io/repo-anim-demo/#motion) · [#design](https://cl0ud-99.github.io/repo-anim-demo/#design)
 
-The soundtrack is synthesized. No listening review has been completed. This repository contains only
-the static demo site.
+| 主题 | 内容 | 视频 |
+|---|---|---|
+| UI 界面系统 | Tailwind CSS、Material UI、Lucide …… Bootstrap | [ui-15.mp4](demo/ui-15.mp4) |
+| Motion 动效语言 | GSAP、Motion、anime.js …… mo.js | [motion-15.mp4](demo/motion-15.mp4) |
+| Design 设计工具 | Penpot、tldraw、Storybook …… SVGO | [design-15.mp4](demo/design-15.mp4) |
+
+每段 35 秒，720 × 900，60 fps，H.264 + AAC（合成配乐）。插画都是原创示意图，不运行这些项目本身，也不使用它们的 logo。
