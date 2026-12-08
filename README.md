@@ -51,3 +51,4 @@
 - 每段 35 秒，720 × 900，60 fps，H.264 + AAC（合成配乐）。
 - 插画都是原创示意图，不运行这些项目本身，也不使用它们的 logo。
 - 两个仓库内容完全一样，各自部署：[YSJ-cli/repo-anim](https://github.com/YSJ-cli/repo-anim) 和 [Cl0ud-99/repo-anim-demo](https://github.com/Cl0ud-99/repo-anim-demo)。
+- 代码以 [MIT 许可证](LICENSE) 开源；`vendor/` 里的 three.js 和字体沿用各自目录里的许可证。
