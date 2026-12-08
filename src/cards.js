@@ -10,6 +10,7 @@ const PAD = 30;    // frame-unit margin for the sticker border
 
 function tex(c) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; return t; }
 
+
 // Draw one layer (main art or front strip) in both modes. Returns canvases + world size.
 export function renderLayer(def, seed, part = null) {
   const fw = 1000, fh = 1000 * def.h / def.w, s = (def.w * PX) / 1000;

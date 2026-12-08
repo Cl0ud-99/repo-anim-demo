@@ -1,6 +1,9 @@
 import { INK, rectPts, starPts, wavePts, arcPts } from '../g.js';
 import { ease, on, hop, squash, beat, jolt } from '../mo.js';
 import { FILL, face, pointer, typeRuns, icon } from './kit.js';
+import { mui, chakra, antd, daisyui } from './ui2.js';
+import { headlessui, mantine, heroicons } from './ui3.js';
+import { openprops, pandacss, unocss } from './ui4.js';
 
 // Theme "ui": front-end components and styling. Same drawing language as art1-5 (frame units, 1000 wide, y down).
 const cl = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
@@ -343,7 +346,9 @@ export const bootstrap = {
     feature: { z: 0.024, pivot: [500, 456], anim: 16, delay: 0.08, motion: (a) => ({ s: 1 + 0.035 * (jolt(a, 0.94, 22, 8) + jolt(a, 1.89, 22, 8)) }) },
     notes: { z: 0.028, pivot: [500, 574], anim: 16, delay: 0.16, motion: (a) => ({ y: -10 * jolt(a, 0.94, 20, 7), r: 0.024 * jolt(a, 1.89, 22, 8) }) },
     news: { z: 0.032, pivot: [500, 676], anim: 16, delay: 0.24, motion: (a) => ({ y: -12 * jolt(a, 1.89, 20, 7), r: -0.024 * jolt(a, 0.94, 22, 8) }) },
-    handles: { z: 0.038, pivot: [500, 463], anim: 16, motion: (a) => { const r = responsive(a); return { s: 1 + 0.018 * (Math.sin(Math.PI * r.tablet) + Math.sin(Math.PI * r.phone)) }; } },
+    // zMax: keep the resize handles just behind the feature layer (zd ~0.032), so in the side parade shots the feature card
+    // (with 'Paper stories' on it) always draws over a handle instead of the other way round
+    handles: { z: 0.038, zMax: 0.026, pivot: [500, 463], anim: 16, motion: (a) => { const r = responsive(a); return { s: 1 + 0.018 * (Math.sin(Math.PI * r.tablet) + Math.sin(Math.PI * r.phone)) }; } },
   },
   front: { w: 0.64, h: 0.085, dz: 0.07, anim: 16,
     draw(g, w, h, a = 0) {
@@ -375,5 +380,7 @@ const PLAN = [
   ['UnoCSS', 'an instant, on-demand', 'atomic CSS engine', 'unocss/unocss'],
 ].map(([title, s1, s2, repo]) => ({ title, sub: [s1, s2], repo }));
 
-export const CARDS_UI = { tailwind, shadcn, lucide, radix, bootstrap };
-export const THEME_UI = { label: 'Front-end UI & styling', ids: ['tailwind', 'shadcn', 'lucide', 'radix', 'bootstrap', ...FILL.slice(2)], plan: PLAN };
+export const CARDS_UI = { tailwind, shadcn, lucide, radix, bootstrap, mui, chakra, antd, daisyui, headlessui, mantine, heroicons, openprops, pandacss, unocss };
+// Slot order is mixed on purpose: the Tailwind family (tailwind, headlessui, daisyui, heroicons) and the Chakra
+// family (pandacss, chakra) never sit next to each other, and figure cards alternate with panel cards.
+export const THEME_UI = { label: 'Front-end UI & styling', ids: ['tailwind', 'mui', 'lucide', 'pandacss', 'headlessui', 'antd', 'openprops', 'shadcn', 'daisyui', 'mantine', 'radix', 'heroicons', 'chakra', 'unocss', 'bootstrap'], plan: PLAN };

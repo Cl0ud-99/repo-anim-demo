@@ -7,9 +7,13 @@ import { makeDOF } from './post.js';
 import { makeSparkles } from './sparkles.js';
 import { ROOMS } from './rooms.js';
 import { ROOM_ID, THEME_ID } from './lineup.js';
+import './cards/depth.js';   // per-card layer depth (sets pd.zd / front.dz before the scene is built)
 
 const q = new URLSearchParams(location.search);
 const W = Number(q.get('w') || 540), H = Number(q.get('h') || 675), CAPTURE = q.has('capture');
+// layer gaps: cards with a depth tier (cards/depth.js) use their own per-card distance pd.zd; any other part stands
+// DEPTH times its own z off the card (?depth=1 for the old spacing)
+const DEPTH = Number(q.get('depth') || 1.5);
 
 await loadFonts();
 const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true });
@@ -60,13 +64,16 @@ export function update(t) {
     // Per-card artwork pacing lets a compact demo finish its drawing within the existing camera hold.
     // The paper pop, tool timing and camera keep their original clock.
     const artSpeed = pg.card.artSpeed ?? 1;
-    const ak = (L) => (L.anim ? Math.floor(Math.min(A_MAX, Math.max(0, t - POP[i]) * artSpeed) * L.anim) : 0);
+    // the redraw steps at L.anim fps of real time (the artwork clock runs artSpeed x faster), so a fast card does not
+    // redraw and re-upload its textures every frame; frozen once the artwork clock reaches A_MAX
+    const ak = (L) => (L.anim ? Math.min(Math.ceil(A_MAX / artSpeed * L.anim), Math.floor(Math.max(0, t - POP[i]) * L.anim)) : 0);
+    const artAt = (k, L) => Math.min(A_MAX, k / L.anim * artSpeed);
     const done = ph.pop > 0 || ph.color >= 1;
     const key = done ? 'done' + layers.map(ak).join('|') : ph.draw <= 0 ? 'blank' : `${ph.draw.toFixed(3)}|${ph.color.toFixed(3)}`;
     if (!done) for (const L of layers) if (L.anim && L.aKey !== 0) { L.redraw(0); L.aKey = 0; }
     let uv = null;
     if (key !== pg.state || (!done && key !== 'blank')) {
-      if (done) for (const L of layers) { if (L.anim) { const k = ak(L); if (L.aKey !== k) { L.redraw(k / L.anim); L.aKey = k; } } finishLayer(L); }
+      if (done) for (const L of layers) { if (L.anim) { const k = ak(L); if (L.aKey !== k) { L.redraw(artAt(k, L)); L.aKey = k; } } finishLayer(L); }
       else if (key === 'blank') for (const L of layers) blankLayer(L);
       else { uv = composite(pg.M.L, ph.draw, ph.color, t); pg.F && composite(pg.F.L, ph.draw, ph.color, t); for (const p of pg.parts) composite(p.L, ph.draw, ph.color, t); }
       pg.state = key;
@@ -87,7 +94,11 @@ export function update(t) {
       // parade wave: layers sink into the card as it folds down, then spring out again (flying a little further)
       if (wv.sink > 0) { if (wv.rise < 0) e0 = Math.min(e0, 1 - wv.sink); else { e0 = Math.min(1, Math.max(0, (wv.rise - 0.6 * p.delay) / 0.3)); kick = 0.045 * Math.sin(Math.PI * e0); } }
       const e = back(e0), bump = 1 + 0.1 * Math.sin(Math.PI * e0);
-      p.grp.position.set(p.px + (m.x || 0) * p.kk, p.py - (m.y || 0) * p.kk, (p.pd.z ?? 0.018) * (0.35 + 0.65 * e) + (m.z || 0) + kick);
+      // floor keeps a part's own thickness copies in front of the card face while it lies close
+      let pz = Math.max(0.0055, (p.pd.zd ?? (p.pd.z ?? 0.018) * DEPTH) * (0.35 + 0.65 * e)) + (m.z || 0) + kick;
+      // zMax also caps the wave kick: a late part springing back out must not fly in front of the layer it sits behind
+      if (p.pd.zMax) pz = Math.min(pz, p.pd.zMax + (m.z || 0));
+      p.grp.position.set(p.px + (m.x || 0) * p.kk, p.py - (m.y || 0) * p.kk, pz);
       p.grp.rotation.z = -(m.r || 0);
       const s = (m.s ?? 1) * bump; p.grp.scale.set(s * (m.sx ?? 1), s * (m.sy ?? 1), 1);
       p.grp.visible = m.vis !== false;

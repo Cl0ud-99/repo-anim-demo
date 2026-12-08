@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+
+# Reference footage and working captures stay local
+ref/
+snaps/
+
+# Generated final renders stay local; review demos are checkpointed
+out/*
+!out/demo/
+out/demo/*
+!out/demo/*.mp4
+!out/demo/*.jpg
+!out/demo/*.png
+!out/demo/*.md
+
+# Logs, temporary files and OS metadata
+*.log
+*.tmp
+*.temp
+.DS_Store
+Thumbs.db
+__pycache__/
+*.py[cod]
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+.claude/
+.vscode/
+*.pem
+*.key
+credentials*.json
+*credentials*.json
+token*.json

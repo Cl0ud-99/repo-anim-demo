@@ -1,6 +1,9 @@
 import { INK, rectPts, ellPts, starPts, rotPts } from '../g.js';
 import { ease, on, hop, squash } from '../mo.js';
 import { FILL, face, pointer, typeRuns, icon, quad } from './kit.js';
+import { autoanimate, rive, theatrejs } from './motion2.js';
+import { popmotion, swiper, vantajs } from './motion3.js';
+import { tsparticles, typedjs, barbajs, mojs } from './motion4.js';
 
 // Theme "motion": web animation and interaction libraries.
 const io2 = (f) => (f < 0.5 ? 2 * f * f : 1 - (2 - 2 * f) ** 2 / 2);   // power2.inOut
@@ -303,5 +306,8 @@ const PLAN = [
   ['mo.js', 'bursts and shapes', 'for motion graphics', 'mojs/mojs'],
 ].map(([title, s1, s2, repo]) => ({ title, sub: [s1, s2], repo }));
 
-export const CARDS_MOTION = { gsap, motion, animejs, reactspring, lenis };
-export const THEME_MOTION = { label: 'Web motion & interaction', ids: ['gsap', 'motion', 'animejs', 'reactspring', 'lenis', ...FILL.slice(2)], plan: PLAN };
+export const CARDS_MOTION = { gsap, motion, animejs, reactspring, lenis, autoanimate, rive, theatrejs, popmotion, swiper, vantajs,
+  tsparticles, typedjs, barbajs, mojs };
+// all 15 slots drawn, in the PLAN order: 1-5 here, 6-8 motion2.js, 9-11 motion3.js, 12-15 motion4.js
+export const THEME_MOTION = { label: 'Web motion & interaction', ids: ['gsap', 'motion', 'animejs', 'reactspring', 'lenis',
+  'autoanimate', 'rive', 'theatrejs', 'popmotion', 'swiper', 'vantajs', 'tsparticles', 'typedjs', 'barbajs', 'mojs'], plan: PLAN };

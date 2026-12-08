@@ -53,3 +53,48 @@ export const quad = (S, C, E, n = 30) => Array.from({ length: n + 1 }, (_, i) =>
   const t = i / n, u = 1 - t;
   return [u * u * S[0] + 2 * u * t * C[0] + t * t * E[0], u * u * S[1] + 2 * u * t * C[1] + t * t * E[1]];
 });
+
+// a straight bar of width wd from p to q (lamp arms, brush handles, stems)
+export function bar(g, [x0, y0], [x1, y1], wd, o) {
+  const L = Math.hypot(x1 - x0, y1 - y0) || 1, nx = -(y1 - y0) / L * wd / 2, ny = (x1 - x0) / L * wd / 2;
+  g.shape([[x0 + nx, y0 + ny], [x1 + nx, y1 + ny], [x1 - nx, y1 - ny], [x0 - nx, y0 - ny]], o);
+}
+
+// Catmull-Rom point at t on the span p1..p2
+export const catmull = (p0, p1, p2, p3, t) => [0, 1].map((j) => 0.5 * (2 * p1[j] + (p2[j] - p0[j]) * t
+  + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t * t + (3 * p1[j] - p0[j] - 3 * p2[j] + p3[j]) * t * t * t));
+// open smooth curve through the anchors P, k samples per span
+export function smoothPts(P, k = 12) {
+  const out = [], n = P.length;
+  for (let i = 0; i + 1 < n; i++) for (let s = 0; s < k; s++) out.push(catmull(P[Math.max(0, i - 1)], P[i], P[i + 1], P[Math.min(n - 1, i + 2)], s / k));
+  out.push(P[n - 1]); return out;
+}
+// the first fraction p (0..1, by arc length) of a polyline, so a pen can draw it with a real tip
+export function partial(pts, p) {
+  if (p <= 0) return [];
+  if (p >= 1) return pts;
+  const L = pts.slice(1).map((q, i) => Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1]));
+  let left = L.reduce((s, n) => s + n, 0) * p; const out = [pts[0]];
+  for (let i = 0; i < L.length; i++) {
+    const q = pts[i + 1];
+    if (left >= L[i]) { out.push(q); left -= L[i]; }
+    else { const k = L[i] ? left / L[i] : 0; out.push([pts[i][0] + (q[0] - pts[i][0]) * k, pts[i][1] + (q[1] - pts[i][1]) * k]); break; }
+  }
+  return out;
+}
+export function drawTo(g, pts, p, o) { const q = partial(pts, p); if (q.length > 1) g.line(q, o); }
+// dashed polyline (dash and gap in frame units)
+export function dashLine(g, pts, o, dash = 18, gap = 30) {
+  let down = true, left = dash, run = [];
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const [x, y] = pts[i], [ex, ey] = pts[i + 1], n = Math.hypot(ex - x, ey - y);
+    let d = 0;
+    while (d < n) {
+      if (down && !run.length) run.push([x + (ex - x) * d / n, y + (ey - y) * d / n]);
+      const step = Math.min(left, n - d); d += step; left -= step;
+      if (down) run.push([x + (ex - x) * d / n, y + (ey - y) * d / n]);
+      if (left < 1e-6) { if (down && run.length > 1) g.line(run, o); run = []; down = !down; left = down ? dash : gap; }
+    }
+  }
+  if (run.length > 1) g.line(run, o);
+}

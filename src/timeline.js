@@ -107,16 +107,13 @@ export const CAM_KEYS = (() => {
   const parade2 = absPose([15.46, 0.196, 0.53], [13.0, 0.335, 0.04], 5.8, 23, FOC, 0.18);
   add(29.40, parade2);
   add(29.85, parade2);
-  // exit (matched to the original 30.25-31.15 s): the camera rises and swings round Hallmark toward the back desk
-  add(30.25, absPose([15.6, 0.24, 0.62], [13.15, 0.33, 0.06], 4, 24, HM, 0.3), 'in');
-  add(30.42, absPose([15.55, 0.36, 0.78], [13.3, 0.3, -0.05], 2, 28, HM, 0.35), 'lin');
-  add(30.62, absPose([15.3, 0.66, 0.92], [13.4, 0.27, -0.25], 1, 32, HM, 0.4), 'lin');
-  add(30.85, absPose([15.0, 0.95, 1.05], [13.3, 0.25, -0.9], 0, 34, HM, 0.4), 'lin');
-  add(31.15, absPose([14.9, 1.0, 0.9], [13.9, 0.1, -1.1], 0, 36, HM, 0.4), 'lin');
-  add(31.65, absPose([14.45, 1.12, 0.7], [14.6, 0.05, -0.7], 0, 40, 1.5, 0.5), 'lin');
+  // exit: the camera rises off the row (30.25-30.62 s, as in the original) and then arcs straight up and over onto the
+  // closing sheet. No detour to the back desk, no doubling back: one smooth spline from the parade hold to the sheet.
+  add(30.25, absPose([15.6, 0.24, 0.62], [13.15, 0.33, 0.06], 4, 24, HM, 0.3), 'spline');
+  add(30.42, absPose([15.55, 0.36, 0.78], [13.3, 0.3, -0.05], 2, 28, HM, 0.35), 'spline');
+  add(30.62, absPose([15.3, 0.66, 0.92], [13.4, 0.27, -0.25], 1, 32, HM, 0.4), 'spline');
   const FIN = absPose([15.035, 1.758, 0.69], [15.035, 0.0, -0.13], 2.5, 40);
-  add(32.05, absPose([14.8, 1.5, 0.75], [14.85, 0.0, -0.4], 2, 40, 1.6, 0.6));
-  add(33.2, FIN, 'out');
+  add(33.2, FIN, 'spline');
   add(DURATION + 1, FIN);
   return k;
 })();
@@ -125,10 +122,29 @@ export const MOVE_PULL = 0.35;
 const easeIO = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 const easeOut = (x) => 1 - Math.pow(1 - x, 2.6) * (1 - 0.0 * x);
 
-export function cameraAt(t) {
+// 'spline' keys: cubic Hermite per camera parameter with time-aware slopes, so velocity carries across the keys.
+// Slope 0 where a run of spline keys starts or ends (it leaves and arrives at rest) and at a parameter's turning
+// point; clamped (Fritsch-Carlson) so the path never overshoots a key.
+const CAM_PARAMS = ['tx', 'ty', 'tz', 'yaw', 'pitch', 'dist', 'roll', 'fov', 'fd', 'blur'];
+function camTan(K, j, k) {
+  if (j <= 0 || j >= K.length - 1 || K[j].ease !== 'spline' || K[j + 1].ease !== 'spline') return 0;
+  const A = K[j - 1], B = K[j], C = K[j + 1], h0 = B.t - A.t, h1 = C.t - B.t;
+  const s0 = (B.p[k] - A.p[k]) / h0, s1 = (C.p[k] - B.p[k]) / h1;
+  if (s0 * s1 <= 0) return 0;
+  const m = (h1 * s0 + h0 * s1) / (h0 + h1);
+  return Math.sign(m) * Math.min(Math.abs(m), 3 * Math.min(Math.abs(s0), Math.abs(s1)));
+}
+
+function rawCam(t) {
   const K = CAM_KEYS;
   let i = 0; while (i < K.length - 2 && t > K[i + 1].t) i++;
   const a = K[i], b = K[i + 1];
+  if (b.ease === 'spline') {
+    const h = Math.max(1e-6, b.t - a.t), uu = Math.min(1, Math.max(0, (t - a.t) / h)), u2 = uu * uu, u3 = u2 * uu;
+    const H = [2 * u3 - 3 * u2 + 1, u3 - 2 * u2 + uu, -2 * u3 + 3 * u2, u3 - u2], o = {};
+    for (const k of CAM_PARAMS) o[k] = H[0] * a.p[k] + H[1] * h * camTan(K, i, k) + H[2] * b.p[k] + H[3] * h * camTan(K, i + 1, k);
+    return o;
+  }
   let u = Math.min(1, Math.max(0, (t - a.t) / Math.max(1e-6, b.t - a.t)));
   const raw = u;
   u = b.ease === 'out' ? 1 - Math.pow(1 - u, 2.2) : b.ease === 'in' ? u * u : b.ease === 'lin' ? u : b.ease === 'move' ? 0.5 - 0.5 * Math.cos(Math.PI * u) : easeIO(u);
@@ -136,6 +152,41 @@ export function cameraAt(t) {
   const pull = b.ease === 'move' ? 1 + MOVE_PULL * Math.pow(Math.sin(Math.PI * raw), 0.8) : 1;
   return { tx: L(a.p.tx, b.p.tx), ty: L(a.p.ty, b.p.ty), tz: L(a.p.tz, b.p.tz), yaw: L(a.p.yaw, b.p.yaw),
     pitch: L(a.p.pitch, b.p.pitch), dist: L(a.p.dist, b.p.dist) * pull, roll: L(a.p.roll, b.p.roll), fov: L(a.p.fov, b.p.fov), fd: L(a.p.fd, b.p.fd) * pull, blur: L(a.p.blur, b.p.blur) };
+}
+
+// Retime the spline run (the exit) by distance travelled. Keys and path stay as they are; only the clock across the
+// run changes: one velocity profile (ramp up, cruise, long settle onto the closing sheet) instead of the key spacing,
+// so short hops are not rushed and long ones do not drag. Distance = eye + look target (+ a little for zoom).
+export const camOpts = { retime: true };
+const RETIME = (() => {
+  const K = CAM_KEYS;
+  let e = K.length - 1; while (e > 0 && K[e].ease !== 'spline') e--;
+  if (e <= 0) return null;
+  let s = e; while (s > 0 && K[s].ease === 'spline') s--;
+  const T0 = K[s].t, T1 = K[e].t, N = 1200, M = 1200;
+  const view = (p) => { const cp = Math.cos(p.pitch * D); return [p.tx + p.dist * Math.sin(p.yaw * D) * cp, p.ty + p.dist * Math.sin(p.pitch * D), p.tz + p.dist * Math.cos(p.yaw * D) * cp, p.tx, p.ty, p.tz, p.fov]; };
+  const ts = new Float64Array(N + 1), arc = new Float64Array(N + 1);
+  let prev = view(rawCam(T0));
+  for (let n = 0; n <= N; n++) {
+    const t = T0 + (T1 - T0) * n / N, v = view(rawCam(t)); ts[n] = t;
+    if (n) arc[n] = arc[n - 1] + Math.hypot(v[0] - prev[0], v[1] - prev[1], v[2] - prev[2]) + Math.hypot(v[3] - prev[3], v[4] - prev[4], v[5] - prev[5]) + 0.02 * Math.abs(v[6] - prev[6]);
+    prev = v;
+  }
+  const A = 0.2, B = 0.42;   // accelerate over the first 20 %, settle over the last 42 % (as the original exit does)
+  const vel = (u) => (u < A ? Math.sin(Math.PI * u / (2 * A)) ** 2 : u > 1 - B ? Math.sin(Math.PI * (1 - u) / (2 * B)) ** 2 : 1);
+  const prof = new Float64Array(M + 1);
+  for (let n = 1; n <= M; n++) prof[n] = prof[n - 1] + vel((n - 0.5) / M);
+  return { T0, T1, ts, arc, prof, total: arc[N], ptot: prof[M], N, M };
+})();
+
+export function cameraAt(t) {
+  const R = RETIME;
+  if (!camOpts.retime || !R || t <= R.T0 || t >= R.T1) return rawCam(t);
+  const x = (t - R.T0) / (R.T1 - R.T0) * R.M, n = Math.min(R.M - 1, Math.floor(x));
+  const f = (R.prof[n] + (R.prof[n + 1] - R.prof[n]) * (x - n)) / R.ptot * R.total;
+  let lo = 0, hi = R.N; while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (R.arc[mid] < f) lo = mid; else hi = mid; }
+  const span = R.arc[hi] - R.arc[lo], w = span > 1e-12 ? (f - R.arc[lo]) / span : 0;
+  return rawCam(R.ts[lo] + (R.ts[hi] - R.ts[lo]) * w);
 }
 
 export function applyCamera(cam, p) {

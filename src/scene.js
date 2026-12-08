@@ -10,6 +10,20 @@ export const PAPER_Y = 0.024, HINGE_Z = 0.02;
 export const LIGHT_DIR = new THREE.Vector3(-0.42, 1.0, 0.62).normalize();
 const pageToWorld = (i, px, py) => [pageX(i) - PAGE_W / 2 + px / PAGE_PX, -PAGE_D / 2 + py / PAGE_PX];
 
+// ---------- paper depth (?flat turns it off) ----------
+export const FLAT = new URLSearchParams(globalThis.location?.search || '').has('flat');
+// Card-stock thickness: a few slightly darker copies of a layer stacked just behind it. They share the layer's
+// geometry, texture (same alpha cut) and bend, so from the side the cut edge reads as a thick sheet.
+function thicken(mesh, tex, n, step) {
+  if (FLAT) return;
+  for (let k = 1; k <= n; k++) {
+    const m = new THREE.Mesh(mesh.geometry, new THREE.MeshStandardMaterial({ map: tex, alphaTest: 0.5, roughness: 0.9, side: THREE.DoubleSide, color: new THREE.Color().setScalar(0.9 - 0.05 * k) }));
+    m.position.z = -k * step; m.receiveShadow = true;
+    m.morphTargetInfluences = mesh.morphTargetInfluences;   // shared array: bends together with the layer
+    mesh.add(m);
+  }
+}
+
 function flatMesh(canvas, ppu, y, opts = {}) {
   const w = canvas.width / ppu, h = canvas.height / ppu, t = tex(canvas);
   const geo = new THREE.PlaneGeometry(w, h); if (opts.left) geo.translate(w / 2, 0, 0);
@@ -44,6 +58,7 @@ function layerMesh(L, defH, y, seed = 1, bendK = 1) {
   const mat = new THREE.MeshStandardMaterial({ map: L.tex, alphaTest: 0.5, roughness: 0.8, side: THREE.DoubleSide });
   const mesh = new THREE.Mesh(geo, mat); mesh.castShadow = true; mesh.receiveShadow = true;
   mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: L.tex, alphaTest: 0.5 });
+  thicken(mesh, L.tex, 4, 0.0012);
   const pivot = new THREE.Group(); pivot.add(mesh); pivot.position.y = y; pivot.rotation.x = -Math.PI / 2;
   const uvToWorld = (u, v, out = new THREE.Vector3()) => mesh.localToWorld(out.set((u - 0.5) * L.worldW, (1 - v) * L.worldH - padW, 0.004));
   return { pivot, mesh, uvToWorld, L };
@@ -82,6 +97,7 @@ export function buildScene(scene, room, lightDir = LIGHT_DIR) {
       const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: L.tex, alphaTest: 0.5, roughness: 0.8, side: THREE.DoubleSide }));
       mesh.castShadow = mesh.receiveShadow = true;
       mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: L.tex, alphaTest: 0.5 });
+      thicken(mesh, L.tex, 3, 0.001);
       const kk = card.w / 1000, [fx, fy] = pd.pivot || [500, 500], px = (fx - 500) * kk, py = card.h - fy * kk;
       const grp = new THREE.Group(); grp.position.set(px, py, pd.z ?? 0.018); mesh.position.set(-px, -py, 0); grp.add(mesh); M.pivot.add(grp);
       return { name, pd, L, mesh, grp, px, py, kk, delay: pd.delay ?? 0.08 + k * 0.07 };

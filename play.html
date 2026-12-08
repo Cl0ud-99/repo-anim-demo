@@ -1,10 +1,10 @@
 <!doctype html>
 <html>
 <head>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>15 repos — pop-up desk</title>
-<link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <style>
   html, body { margin: 0; background: #111; overflow: hidden; }
   canvas { display: block; margin: 0 auto; }
@@ -19,13 +19,14 @@
 </style>
 <script type="importmap">
 { "imports": {
-  "three": "./node_modules/three/build/three.module.js",
-  "three/addons/": "./node_modules/three/examples/jsm/"
+  "three": "./vendor/three/build/three.module.js",
+  "three/addons/": "./vendor/three/examples/jsm/"
 } }
 </script>
 </head>
 <body>
 <a id="back" href="./index.html">← 主题页</a>
+<script>if (location.search.includes('capture')) document.getElementById('back').remove();</script>
 <div id="ui"></div>
 <script type="module" src="./src/main.js"></script>
 </body>
