@@ -38,4 +38,4 @@
 
 - 每段 35 秒，720 × 900，60 fps，H.264 + AAC（合成配乐）。
 - 用 Three.js + Canvas 2D 渲染，插画都是原创示意图，不运行这些项目本身，也不使用它们的 logo。
-- 两个仓库：[Cl0ud-99/repo-anim-demo](https://github.com/Cl0ud-99/repo-anim-demo)（公开，线上页面）和 YSJ-cli/repo-anim（私有，动画源码，技术说明在 `docs/DEVELOPMENT.md`）。两边的首页是同一份。
+- 两个仓库都是公开的：[Cl0ud-99/repo-anim-demo](https://github.com/Cl0ud-99/repo-anim-demo)（线上页面）和 [YSJ-cli/repo-anim](https://github.com/YSJ-cli/repo-anim)（动画源码，技术说明在 [docs/DEVELOPMENT.md](https://github.com/YSJ-cli/repo-anim/blob/main/docs/DEVELOPMENT.md)）。两边的首页是同一份。
